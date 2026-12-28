@@ -19,6 +19,7 @@
 <script>/* connection tools load in the background, so the page shows at once; room actions wait for NET */window.NET=Promise.all(['vendor/peerjs-1.5.4.min.js','vendor/mqtt-5.10.1.min.js'].map(function(s){return new Promise(function(r){var e=document.createElement('script');e.src=s;e.async=false;e.onload=e.onerror=function(){r()};document.head.appendChild(e)})})).then(function(){window.NET_DONE=1});</script>
 <script>/* Game Night mode: only on night links */if(/[?&]night=/.test(location.search))document.write('<script src="/night.js"><\/script>')</script>
 <script>/* end-of-game card (rating + next-game suggestions): shared file on the hub, online and local only */if(/github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname)){var s=document.createElement("script");s.src="/gn-end.js";document.head.appendChild(s)}</script>
+<script>/* language picked on the main page: shared file on the hub, English loads nothing */try{if(/github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/^"?(en)?"?$/.test(localStorage.getItem("gn-lang")||"")){var s=document.createElement("script");s.src="/gn-lang.js";document.head.appendChild(s)}}catch(e){}</script>
 <style>
 /* Layout: a dark night-time party room. Your secret card at the top, the clue board in the middle (one row per player), and what to do now at the bottom. */
 :root {
@@ -1181,7 +1182,7 @@ function renderAct() {
     const r = V.result;
     const imp = V.players[V.imp];
     status = r.impWins ? `${imp.id === me && !solo ? 'You win' : imp.name + ' wins'} the round!` : 'The imposter was caught!';
-    sub = `The word was <b>${esc(V.word)}</b>. ${howText(r, true)}`;
+    sub = `The word was <b data-notr>${esc(V.word)}</b>. ${howText(r, true)}`;
     if (host) more = `<div class="actions"><button class="btn" type="button" id="aResults">Results</button><button class="btn primary" type="button" id="aNext">Next round</button></div>`;
     else more = '<div class="actions"><button class="btn" type="button" id="aResults">Results</button></div><p class="note">The host starts the next round.</p>';
   }
@@ -1256,7 +1257,7 @@ function openResults() {
     ? `<button class="btn" type="button" data-close>Look at the clues</button>${role === 'host' ? '<button class="btn" type="button" id="mLobby">Back to lobby</button>' : ''}<button class="btn primary" type="button" id="mNext">Next round</button>`
     : `<button class="btn primary" type="button" data-close>Look at the clues</button>`;
   openModal(`<h2>${head}</h2>
-    <p class="lede">The word was <b>${esc(V.word)}</b> (${esc(V.catName)}). ${esc(imp.name)} was the imposter. ${esc(howText(r))}${host ? '' : ' The host starts the next round.'}</p>
+    <p class="lede">The word was <b data-notr>${esc(V.word)}</b> (${esc(V.catName)}). ${esc(imp.name)} was the imposter. ${esc(howText(r))}${host ? '' : ' The host starts the next round.'}</p>
     <ol class="order">${order.map((i, k) => { const p = V.players[i]; const voteTo = r.votes[i]; return `<li class="${i === V.me ? 'me-row' : ''}${i === V.imp ? ' imp-row' : ''}"><span class="pl">${k + 1}</span><span class="nm">${esc(p.name)}${i === V.imp ? ' 🎭' : ''}${!solo && voteTo != null ? `<small>voted for ${esc(V.players[voteTo].name)}</small>` : ''}</span><span class="plus">${r.pts[i] ? '+' + r.pts[i] : ''}</span><span class="pts">${p.score}<small>points</small></span></li>`; }).join('')}</ol>
     <div class="sheet-actions">${btns}</div>`, 'results');
 }
